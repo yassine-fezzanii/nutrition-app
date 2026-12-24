@@ -1,4 +1,4 @@
-"""
+""""
 Modèles Django mappés sur la base SQL Server GClinique_MarocOLIV.
 
 IMPORTANT : toutes les tables (existantes ET nouvelles) sont créées via le
@@ -54,11 +54,22 @@ class FicheTechnique(models.Model):
 
 
 class DetailleFicheTechnique(models.Model):
-    # clé composite dans SQL Server -> on force une PK Django "factice"
-    id = models.AutoField(primary_key=True, db_column='id_django_only')
-    code_fiche = models.CharField(db_column='Code_Fiche', max_length=10)
+    id = models.AutoField(primary_key=True, db_column='Id')
+    code_fiche = models.ForeignKey(
+        FicheTechnique,
+        db_column='Code_Fiche',
+        to_field='code',
+        related_name='detaille_lignes',
+        on_delete=models.CASCADE,
+    )
     code_regime = models.CharField(db_column='Code_regime', max_length=8)
-    codart = models.CharField(db_column='Codart', max_length=50)
+    codart = models.ForeignKey(
+        NatureArticleCuisine,
+        db_column='Codart',
+        to_field='code',
+        related_name='utilisations_detaillees',
+        on_delete=models.PROTECT,
+    )
     unite_grammage = models.CharField(db_column='Unite_Grammage', max_length=2)
     quantite = models.DecimalField(db_column='Quantite', max_digits=18, decimal_places=3)
     prix = models.DecimalField(db_column='prix', max_digits=18, decimal_places=3, null=True)
@@ -66,9 +77,10 @@ class DetailleFicheTechnique(models.Model):
     class Meta:
         managed = False
         db_table = 'Detaille_Fiche_Technique'
+        unique_together = (('code_fiche', 'code_regime', 'codart'),)
 
     def __str__(self):
-        return f'{self.code_fiche} / {self.codart}'
+        return f'{self.code_fiche_id} / {self.codart_id}'
 
 
 # =================================================================
@@ -153,3 +165,20 @@ class NutritionFiche(models.Model):
     class Meta:
         managed = False
         db_table = 'vw_Nutrition_Fiche'
+
+
+class RegimeNutrition(models.Model):
+    """Régimes nutritionnels paramétrables avec seuils d'alerte."""
+    code_regime = models.CharField(db_column='Code_Regime', max_length=8, primary_key=True)
+    designation = models.CharField(db_column='Designation', max_length=100)
+    max_calories_recette = models.DecimalField(db_column='Max_Calories_Recette', max_digits=18, decimal_places=3, null=True)
+    max_calories_personne = models.DecimalField(db_column='Max_Calories_Personne', max_digits=18, decimal_places=3, null=True)
+    max_proteines = models.DecimalField(db_column='Max_Proteines', max_digits=18, decimal_places=3, null=True)
+    max_glucides = models.DecimalField(db_column='Max_Glucides', max_digits=18, decimal_places=3, null=True)
+    max_lipides = models.DecimalField(db_column='Max_Lipides', max_digits=18, decimal_places=3, null=True)
+    max_fibres = models.DecimalField(db_column='Max_Fibres', max_digits=18, decimal_places=3, null=True)
+    actif = models.BooleanField(db_column='Actif')
+
+    class Meta:
+        managed = False
+        db_table = 'Regime_Nutrition'

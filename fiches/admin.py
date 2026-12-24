@@ -5,6 +5,13 @@ from .models import (
 )
 
 
+@admin.register(DetailleFicheTechnique)
+class DetailleFicheTechniqueAdmin(admin.ModelAdmin):
+    list_display = ('code_fiche', 'code_regime', 'codart', 'unite_grammage', 'quantite', 'prix')
+    search_fields = ('code_fiche__code', 'codart__code', 'codart__designation')
+    autocomplete_fields = ('code_fiche', 'codart')
+
+
 @admin.register(TableCompositionNutritionnelle)
 class TableCompositionNutritionnelleAdmin(admin.ModelAdmin):
     list_display = ('code_nutriment', 'libelle', 'calories_100g', 'proteines_100g', 'lipides_100g', 'glucides_100g')

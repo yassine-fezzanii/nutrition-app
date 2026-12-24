@@ -66,7 +66,8 @@ DATABASES = {
         'USER': config('DB_USER', default='app_fiches'),
         'PASSWORD': config('DB_PASSWORD', default=''),
         'OPTIONS': {
-            'driver': config('DB_DRIVER', default='ODBC Driver 17 for SQL Server'),
+            'driver': config('DB_DRIVER', default='ODBC Driver 17 for SQL Server'), 
+            'extra_params': 'TrustServerCertificate=yes',
         },
     }
 }

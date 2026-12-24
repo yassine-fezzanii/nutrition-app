@@ -29,7 +29,7 @@ END
 GO
 
 /* ------------------------------------------------------------
-   2) Table de correspondance : article de cuisine -> code nutriment
+    2) Table de correspondance : article de cuisine -> code nutriment
       (un article Nature_article_Cuisine peut ne pas encore être
       mappé -> jointure LEFT dans la vue de calcul)
    ------------------------------------------------------------ */
@@ -44,6 +44,87 @@ BEGIN
         CONSTRAINT [FK_ArtNut_Nutriment] FOREIGN KEY ([Code_Nutriment])
             REFERENCES [dbo].[Table_Composition_Nutritionnelle]([Code_Nutriment])
     )
+END
+GO
+
+/* ------------------------------------------------------------
+   2ter) Table des régimes nutritionnels (seuils de contrôle)
+   ------------------------------------------------------------ */
+IF OBJECT_ID('dbo.Regime_Nutrition', 'U') IS NULL
+BEGIN
+   CREATE TABLE [dbo].[Regime_Nutrition](
+       [Code_Regime]             [nvarchar](8)   NOT NULL,
+       [Designation]             [nvarchar](100) NOT NULL,
+       [Max_Calories_Recette]    [decimal](18,3) NULL,
+       [Max_Calories_Personne]   [decimal](18,3) NULL,
+       [Max_Proteines]           [decimal](18,3) NULL,
+       [Max_Glucides]            [decimal](18,3) NULL,
+       [Max_Lipides]             [decimal](18,3) NULL,
+       [Max_Fibres]              [decimal](18,3) NULL,
+       [Actif]                   [bit]           NOT NULL DEFAULT 1,
+       CONSTRAINT [PK_Regime_Nutrition] PRIMARY KEY CLUSTERED ([Code_Regime] ASC)
+   )
+END
+GO
+
+/* ------------------------------------------------------------
+   2bis) Table des détails de fiche : ajoute une clé technique
+        pour permettre un mapping Django ORM propre.
+   ------------------------------------------------------------ */
+IF COL_LENGTH('dbo.Detaille_Fiche_Technique', 'Id') IS NULL
+BEGIN
+    ALTER TABLE dbo.Detaille_Fiche_Technique
+    ADD Id INT IDENTITY(1,1) NOT NULL;
+END
+GO
+
+IF NOT EXISTS (
+    SELECT 1
+    FROM sys.key_constraints
+    WHERE [name] = 'PK_Detaille_Fiche_Technique_Id'
+      AND [parent_object_id] = OBJECT_ID('dbo.Detaille_Fiche_Technique')
+)
+BEGIN
+    ALTER TABLE dbo.Detaille_Fiche_Technique
+    ADD CONSTRAINT PK_Detaille_Fiche_Technique_Id PRIMARY KEY CLUSTERED (Id);
+END
+GO
+
+IF NOT EXISTS (
+    SELECT 1
+    FROM sys.indexes
+    WHERE [name] = 'UQ_Detaille_Fiche_Technique_BusinessKey'
+      AND [object_id] = OBJECT_ID('dbo.Detaille_Fiche_Technique')
+)
+BEGIN
+    ALTER TABLE dbo.Detaille_Fiche_Technique
+    ADD CONSTRAINT UQ_Detaille_Fiche_Technique_BusinessKey UNIQUE (Code_Fiche, Code_regime, Codart);
+END
+GO
+
+IF NOT EXISTS (
+    SELECT 1
+    FROM sys.foreign_keys
+    WHERE [name] = 'FK_Detaille_Fiche_Technique_Fiche'
+)
+BEGIN
+    ALTER TABLE dbo.Detaille_Fiche_Technique
+    ADD CONSTRAINT FK_Detaille_Fiche_Technique_Fiche
+    FOREIGN KEY (Code_Fiche)
+    REFERENCES dbo.Fiche_technique(Code);
+END
+GO
+
+IF NOT EXISTS (
+    SELECT 1
+    FROM sys.foreign_keys
+    WHERE [name] = 'FK_Detaille_Fiche_Technique_Article'
+)
+BEGIN
+    ALTER TABLE dbo.Detaille_Fiche_Technique
+    ADD CONSTRAINT FK_Detaille_Fiche_Technique_Article
+    FOREIGN KEY (Codart)
+    REFERENCES dbo.Nature_article_Cuisine(Code);
 END
 GO
 
