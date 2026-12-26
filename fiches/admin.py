@@ -1,8 +1,17 @@
 from django.contrib import admin
 from .models import (
     FicheTechnique, DetailleFicheTechnique, NatureArticleCuisine,
-    TableCompositionNutritionnelle, ArticleNutrition,
+    TableCompositionNutritionnelle, ArticleNutrition, RegimeNutrition,
 )
+
+
+@admin.register(RegimeNutrition)
+class RegimeNutritionAdmin(admin.ModelAdmin):
+    list_display = ('code_regime', 'designation', 'max_calories_recette', 'max_calories_personne', 'max_proteines', 'max_glucides', 'max_lipides', 'max_fibres', 'actif')
+    list_filter = ('actif',)
+    search_fields = ('code_regime', 'designation')
+    list_editable = ('actif',)
+
 
 
 @admin.register(DetailleFicheTechnique)

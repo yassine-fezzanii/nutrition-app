@@ -171,12 +171,12 @@ class RegimeNutrition(models.Model):
     """Régimes nutritionnels paramétrables avec seuils d'alerte."""
     code_regime = models.CharField(db_column='Code_Regime', max_length=8, primary_key=True)
     designation = models.CharField(db_column='Designation', max_length=100)
-    max_calories_recette = models.DecimalField(db_column='Max_Calories_Recette', max_digits=18, decimal_places=3, null=True)
-    max_calories_personne = models.DecimalField(db_column='Max_Calories_Personne', max_digits=18, decimal_places=3, null=True)
-    max_proteines = models.DecimalField(db_column='Max_Proteines', max_digits=18, decimal_places=3, null=True)
-    max_glucides = models.DecimalField(db_column='Max_Glucides', max_digits=18, decimal_places=3, null=True)
-    max_lipides = models.DecimalField(db_column='Max_Lipides', max_digits=18, decimal_places=3, null=True)
-    max_fibres = models.DecimalField(db_column='Max_Fibres', max_digits=18, decimal_places=3, null=True)
+    max_calories_recette = models.DecimalField(db_column='Max_Calories_Recette', max_digits=18, decimal_places=3, null=True, blank=True)
+    max_calories_personne = models.DecimalField(db_column='Max_Calories_Personne', max_digits=18, decimal_places=3, null=True, blank=True)
+    max_proteines = models.DecimalField(db_column='Max_Proteines', max_digits=18, decimal_places=3, null=True, blank=True)
+    max_glucides = models.DecimalField(db_column='Max_Glucides', max_digits=18, decimal_places=3, null=True, blank=True)
+    max_lipides = models.DecimalField(db_column='Max_Lipides', max_digits=18, decimal_places=3, null=True, blank=True)
+    max_fibres = models.DecimalField(db_column='Max_Fibres', max_digits=18, decimal_places=3, null=True, blank=True)
     actif = models.BooleanField(db_column='Actif')
 
     class Meta:

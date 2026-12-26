@@ -1,6 +1,7 @@
 {% extends 'fiches/base.html' %}
 {% block title %}{{ fiche.designation }}{% endblock %}
 
+{% load l10n %}
 {% block content %}
 <a href="{% url 'fiches:liste' %}" class="btn btn-sm btn-link mb-2"><i class="bi bi-arrow-left"></i> Retour à la liste</a>
 
@@ -115,9 +116,14 @@
                     <table class="table table-sm mb-0 align-middle" id="regimesTable">
                         <thead>
                         <tr>
-                            <th style="width: 20%;">Code</th>
+                            <th style="width: 15%;">Code</th>
                             <th>Désignation</th>
+                            <th class="text-end">Max calories recette</th>
+                            <th class="text-end">Max calories / personne</th>
+                            <th class="text-end">Max protéines (g)</th>
                             <th class="text-end">Max glucides (g)</th>
+                            <th class="text-end">Max lipides (g)</th>
+                            <th class="text-end">Max fibres (g)</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -125,27 +131,33 @@
                             <tr
                                 class="regime-row"
                                 data-regime-code="{{ regime.code }}"
-                                data-max-calories-recette="{{ regime.max_calories_recette|default_if_none:'' }}"
-                                data-max-calories-personne="{{ regime.max_calories_personne|default_if_none:'' }}"
-                                data-max-proteines="{{ regime.max_proteines|default_if_none:'' }}"
-                                data-max-glucides="{{ regime.max_glucides|default_if_none:'' }}"
-                                data-max-lipides="{{ regime.max_lipides|default_if_none:'' }}"
-                                data-max-fibres="{{ regime.max_fibres|default_if_none:'' }}"
+                                data-max-calories-recette="{{ regime.max_calories_recette|default_if_none:''|unlocalize }}"
+                                data-max-calories-personne="{{ regime.max_calories_personne|default_if_none:''|unlocalize }}"
+                                data-max-proteines="{{ regime.max_proteines|default_if_none:''|unlocalize }}"
+                                data-max-glucides="{{ regime.max_glucides|default_if_none:''|unlocalize }}"
+                                data-max-lipides="{{ regime.max_lipides|default_if_none:''|unlocalize }}"
+                                data-max-fibres="{{ regime.max_fibres|default_if_none:''|unlocalize }}"
                                 style="cursor: pointer;"
                             >
                                 <td>{{ regime.code }}</td>
                                 <td>{{ regime.designation }}</td>
+                                <td class="text-end">{{ regime.max_calories_recette|default:"-" }}</td>
+                                <td class="text-end">{{ regime.max_calories_personne|default:"-" }}</td>
+                                <td class="text-end">{{ regime.max_proteines|default:"-" }}</td>
                                 <td class="text-end">{{ regime.max_glucides|default:"-" }}</td>
+                                <td class="text-end">{{ regime.max_lipides|default:"-" }}</td>
+                                <td class="text-end">{{ regime.max_fibres|default:"-" }}</td>
                             </tr>
                         {% empty %}
                             <tr>
-                                <td colspan="3" class="text-center text-muted py-3">Aucun régime trouvé.</td>
+                                <td colspan="8" class="text-center text-muted py-3">Aucun régime trouvé.</td>
                             </tr>
                         {% endfor %}
                         </tbody>
                     </table>
                 </div>
             </div>
+            <div id="regimeStatus" class="alert alert-info m-3 d-none" role="alert"></div>
         </div>
     </div>
 </div>
@@ -175,11 +187,11 @@
                         <tr
                             class="ingredient-row"
                             data-regime-code="{{ ligne.regime }}"
-                            data-calories="{{ ligne.calories|floatformat:3 }}"
-                            data-proteines="{{ ligne.proteines|floatformat:3 }}"
-                            data-glucides="{{ ligne.glucides|floatformat:3 }}"
-                            data-lipides="{{ ligne.lipides|floatformat:3 }}"
-                            data-fibres="{{ ligne.fibres|floatformat:3 }}"
+                            data-calories="{{ ligne.calories|floatformat:"3u" }}"
+                            data-proteines="{{ ligne.proteines|floatformat:"3u" }}"
+                            data-glucides="{{ ligne.glucides|floatformat:"3u" }}"
+                            data-lipides="{{ ligne.lipides|floatformat:"3u" }}"
+                            data-fibres="{{ ligne.fibres|floatformat:"3u" }}"
                         >
                             <td>{{ ligne.article }}</td>
                             <td>{{ ligne.regime }}</td>
@@ -215,38 +227,48 @@
             <div
                 class="card shadow-sm h-100"
                 id="nutritionSummaryCard"
-                data-calories-recette="{{ totaux_affiches.calories_total|floatformat:3 }}"
-                data-calories-personne="{{ totaux_affiches.calories_personne|floatformat:3 }}"
-                data-proteines="{{ totaux_affiches.proteines_total|floatformat:3 }}"
-                data-glucides="{{ totaux_affiches.glucides_total|floatformat:3 }}"
-                data-lipides="{{ totaux_affiches.lipides_total|floatformat:3 }}"
-                data-fibres="{{ totaux_affiches.fibres_total|floatformat:3 }}"
+                data-calories-recette="{{ totaux_affiches.calories_total|floatformat:"3u" }}"
+                data-calories-personne="{{ totaux_affiches.calories_personne|floatformat:"3u" }}"
+                data-proteines="{{ totaux_affiches.proteines_total|floatformat:"3u" }}"
+                data-glucides="{{ totaux_affiches.glucides_total|floatformat:"3u" }}"
+                data-lipides="{{ totaux_affiches.lipides_total|floatformat:"3u" }}"
+                data-fibres="{{ totaux_affiches.fibres_total|floatformat:"3u" }}"
+                data-proteines-personne="{{ totaux_affiches.proteines_personne|floatformat:"3u" }}"
+                data-glucides-personne="{{ totaux_affiches.glucides_personne|floatformat:"3u" }}"
+                data-lipides-personne="{{ totaux_affiches.lipides_personne|floatformat:"3u" }}"
+                data-fibres-personne="{{ totaux_affiches.fibres_personne|floatformat:"3u" }}"
             >
                 <div class="card-header bg-white fw-semibold">Valeurs nutritionnelles</div>
                 <div class="card-body">
-                    <div class="d-flex justify-content-between py-1 border-bottom">
-                        <span class="text-muted">Calories recette :</span>
-                        <span class="fw-semibold">{{ totaux_affiches.calories_total|floatformat:0 }} kcal</span>
+                    <div class="row g-0 py-1 border-bottom fw-semibold small text-muted">
+                        <div class="col-5"></div>
+                        <div class="col-3 text-end">par personne</div>
+                        <div class="col-4 text-end">total</div>
                     </div>
-                    <div class="d-flex justify-content-between py-1 border-bottom">
-                        <span class="text-muted">Calories / personne :</span>
-                        <span class="fw-semibold">{{ totaux_affiches.calories_personne|floatformat:0 }} kcal</span>
+                    <div class="row g-0 py-1 border-bottom">
+                        <div class="col-5 text-muted">Calories recette :</div>
+                        <div class="col-3 text-end fw-semibold">{{ totaux_affiches.calories_personne|floatformat:0 }} kcal</div>
+                        <div class="col-4 text-end fw-semibold">{{ totaux_affiches.calories_total|floatformat:0 }} kcal</div>
                     </div>
-                    <div class="d-flex justify-content-between py-1 border-bottom">
-                        <span class="text-muted">Protéines :</span>
-                        <span class="fw-semibold">{{ totaux_affiches.proteines_total|floatformat:0 }} g</span>
+                    <div class="row g-0 py-1 border-bottom">
+                        <div class="col-5 text-muted">Protéines :</div>
+                        <div class="col-3 text-end fw-semibold">{{ totaux_affiches.proteines_personne|floatformat:0 }} g</div>
+                        <div class="col-4 text-end fw-semibold">{{ totaux_affiches.proteines_total|floatformat:0 }} g</div>
                     </div>
-                    <div class="d-flex justify-content-between py-1 border-bottom">
-                        <span class="text-muted">Glucides :</span>
-                        <span class="fw-semibold">{{ totaux_affiches.glucides_total|floatformat:0 }} g</span>
+                    <div class="row g-0 py-1 border-bottom">
+                        <div class="col-5 text-muted">Glucides :</div>
+                        <div class="col-3 text-end fw-semibold">{{ totaux_affiches.glucides_personne|floatformat:0 }} g</div>
+                        <div class="col-4 text-end fw-semibold">{{ totaux_affiches.glucides_total|floatformat:0 }} g</div>
                     </div>
-                    <div class="d-flex justify-content-between py-1 border-bottom">
-                        <span class="text-muted">Lipides :</span>
-                        <span class="fw-semibold">{{ totaux_affiches.lipides_total|floatformat:0 }} g</span>
+                    <div class="row g-0 py-1 border-bottom">
+                        <div class="col-5 text-muted">Lipides :</div>
+                        <div class="col-3 text-end fw-semibold">{{ totaux_affiches.lipides_personne|floatformat:0 }} g</div>
+                        <div class="col-4 text-end fw-semibold">{{ totaux_affiches.lipides_total|floatformat:0 }} g</div>
                     </div>
-                    <div class="d-flex justify-content-between py-1">
-                        <span class="text-muted">Fibres :</span>
-                        <span class="fw-semibold">{{ totaux_affiches.fibres_total|floatformat:0 }} g</span>
+                    <div class="row g-0 py-1">
+                        <div class="col-5 text-muted">Fibres :</div>
+                        <div class="col-3 text-end fw-semibold">{{ totaux_affiches.fibres_personne|floatformat:0 }} g</div>
+                        <div class="col-4 text-end fw-semibold">{{ totaux_affiches.fibres_total|floatformat:0 }} g</div>
                     </div>
                 </div>
             </div>
@@ -262,6 +284,7 @@
         const regimeRows = Array.from(document.querySelectorAll('.regime-row'));
         const ingredientRows = Array.from(document.querySelectorAll('.ingredient-row'));
         const nutritionCard = document.getElementById('nutritionSummaryCard');
+        const regimeStatus = document.getElementById('regimeStatus');
 
         const parseValue = (value) => {
             if (value === undefined || value === null || value === '') {
@@ -327,16 +350,23 @@
                 }
             });
 
-            if (nutritionCard) {
-                const recipeValues = {
-                    caloriesRecette: parseValue(nutritionCard.dataset.caloriesRecette) || 0,
-                    caloriesPersonne: parseValue(nutritionCard.dataset.caloriesPersonne) || 0,
-                    proteines: parseValue(nutritionCard.dataset.proteines) || 0,
-                    glucides: parseValue(nutritionCard.dataset.glucides) || 0,
-                    lipides: parseValue(nutritionCard.dataset.lipides) || 0,
-                    fibres: parseValue(nutritionCard.dataset.fibres) || 0,
-                };
+            const recipeValues = nutritionCard ? {
+                caloriesRecette: parseValue(nutritionCard.dataset.caloriesRecette) || 0,
+                caloriesPersonne: parseValue(nutritionCard.dataset.caloriesPersonne) || 0,
+                proteines: parseValue(nutritionCard.dataset.proteinesPersonne) || 0,
+                glucides: parseValue(nutritionCard.dataset.glucidesPersonne) || 0,
+                lipides: parseValue(nutritionCard.dataset.lipidesPersonne) || 0,
+                fibres: parseValue(nutritionCard.dataset.fibresPersonne) || 0,
+            } : {
+                caloriesRecette: 0,
+                caloriesPersonne: 0,
+                proteines: 0,
+                glucides: 0,
+                lipides: 0,
+                fibres: 0,
+            };
 
+            if (nutritionCard) {
                 const isRecipeOutOfRange =
                     exceedsLimit(recipeValues.caloriesRecette, limits.caloriesRecette) ||
                     exceedsLimit(recipeValues.caloriesPersonne, limits.caloriesPersonne) ||
@@ -347,6 +377,26 @@
 
                 if (isRecipeOutOfRange) {
                     nutritionCard.classList.add('border-danger');
+                }
+            }
+
+            // Update status message
+            if (regimeStatus) {
+                const exceeded = [];
+                if (limits.caloriesRecette !== null && recipeValues.caloriesRecette > limits.caloriesRecette) exceeded.push('calories recette');
+                if (limits.caloriesPersonne !== null && recipeValues.caloriesPersonne > limits.caloriesPersonne) exceeded.push('calories/personne');
+                if (limits.proteines !== null && recipeValues.proteines > limits.proteines) exceeded.push('protéines');
+                if (limits.glucides !== null && recipeValues.glucides > limits.glucides) exceeded.push('glucides');
+                if (limits.lipides !== null && recipeValues.lipides > limits.lipides) exceeded.push('lipides');
+                if (limits.fibres !== null && recipeValues.fibres > limits.fibres) exceeded.push('fibres');
+
+                regimeStatus.classList.remove('d-none', 'alert-danger', 'alert-success', 'alert-warning');
+                if (exceeded.length === 0) {
+                    regimeStatus.classList.add('alert-success');
+                    regimeStatus.textContent = '✅ Régime ' + selectedRegimeCode + ' : fiche compatible (aucun dépassement).';
+                } else {
+                    regimeStatus.classList.add('alert-danger');
+                    regimeStatus.textContent = '⚠️ Régime ' + selectedRegimeCode + ' : dépassement de ' + exceeded.join(', ') + '. Fiche non compatible.';
                 }
             }
         };

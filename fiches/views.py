@@ -179,6 +179,17 @@ def detail_fiche(request, code):
         regimes_seen.add(regime_code)
         regime_codes.append(regime_code)
 
+    # Include all active regimes (even those not present in this fiche's ingredients)
+    try:
+        regimes_db = RegimeNutrition.objects.filter(actif=True).order_by('code_regime')
+        for regime in regimes_db:
+            if regime.code_regime in regimes_seen:
+                continue
+            regimes_seen.add(regime.code_regime)
+            regime_codes.append(regime.code_regime)
+    except ProgrammingError:
+        pass
+
     try:
         regimes_db = RegimeNutrition.objects.filter(code_regime__in=regime_codes, actif=True).order_by('code_regime')
         for regime in regimes_db:
@@ -219,6 +230,10 @@ def detail_fiche(request, code):
         glucides_total = _read_total_field(totaux, 'glucides_total', 'glucides') * ratio
         fibres_total = _read_total_field(totaux, 'fibres_total', 'fibres') * ratio
         calories_personne = calories_total / nombre_personne if nombre_personne else Decimal('0')
+        proteines_personne = proteines_total / nombre_personne if nombre_personne else Decimal('0')
+        lipides_personne = lipides_total / nombre_personne if nombre_personne else Decimal('0')
+        glucides_personne = glucides_total / nombre_personne if nombre_personne else Decimal('0')
+        fibres_personne = fibres_total / nombre_personne if nombre_personne else Decimal('0')
 
         if hasattr(totaux, 'tous_ingredients_mappes'):
             tous_ingredients_mappes = bool(totaux.tous_ingredients_mappes)
@@ -231,9 +246,13 @@ def detail_fiche(request, code):
             'calories_total': calories_total,
             'calories_personne': calories_personne,
             'proteines_total': proteines_total,
+            'proteines_personne': proteines_personne,
             'lipides_total': lipides_total,
+            'lipides_personne': lipides_personne,
             'glucides_total': glucides_total,
+            'glucides_personne': glucides_personne,
             'fibres_total': fibres_total,
+            'fibres_personne': fibres_personne,
             'tous_ingredients_mappes': tous_ingredients_mappes,
         }
 
